@@ -1,14 +1,17 @@
-// Růnica: abre al instante y sin internet con la última versión vista; se actualiza en segundo plano.
+// Růnica: con internet abre siempre la última versión (red primero, 3 s de margen); sin internet, la última guardada.
 const C = 'runica-v1';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.endsWith('/app.json')) return;   // la versión siempre se consulta a la red
   e.respondWith(caches.open(C).then(async c => {
-    const hit = await c.match(r, { ignoreSearch: true });
-    const red = fetch(r).then(x => { if (x.ok) c.put(r, x.clone()); return x; }).catch(() => hit);
-    return hit || red;
+    const nav = r.mode === 'navigate', key = nav ? './' : r;
+    const hit = await c.match(key, { ignoreSearch: true });
+    const red = fetch(nav ? new Request('./', { cache: 'no-cache' }) : r).then(x => { if (x.ok) c.put(key, x.clone()); return x; });
+    if (nav) return Promise.race([red, new Promise((_, no) => setTimeout(no, 3000))]).catch(() => hit || red);
+    return hit || red.catch(() => hit);
   }));
 });
 

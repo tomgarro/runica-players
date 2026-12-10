@@ -1,0 +1,21 @@
+{
+  "id": "runica",
+  "name": "Růnica",
+  "version": "0.18.0",
+  "url": "https://tomgarro.github.io/runica-players/",
+  "icon": "icon-512.png",
+  "accent": "#c9a45c",
+  "language": "es",
+  "push": {
+    "topics": [
+      "all"
+    ]
+  },
+  "devices": [
+    "phone",
+    "iphone",
+    "pc",
+    "tablet"
+  ],
+  "repo": "tomgarro/runica-players"
+}
